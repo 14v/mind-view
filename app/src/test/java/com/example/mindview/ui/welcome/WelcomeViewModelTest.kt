@@ -1,6 +1,5 @@
 package com.example.mindview.ui.welcome
 
-import com.example.mindview.domain.TimeProvider
 import com.example.mindview.domain.model.DocumentMetadata
 import com.example.mindview.domain.model.DocumentRef
 import com.example.mindview.domain.repository.DocumentAccessRepository
@@ -32,7 +31,7 @@ class WelcomeViewModelTest {
 
     private fun viewModel() = WelcomeViewModel(
         recentDocumentsRepository = recents,
-        openDocument = OpenDocumentUseCase(access, recents, TimeProvider { FIXED_NOW }),
+        openDocument = OpenDocumentUseCase(access, recents),
         forgetDocument = ForgetDocumentUseCase(access, recents),
     )
 
@@ -49,12 +48,11 @@ class WelcomeViewModelTest {
 
         viewModel.onDocumentPicked("content://doc/1")
 
-        val event = viewModel.events.first()
-        assertEquals(
-            WelcomeEvent.DocumentOpened(DocumentRef("content://doc/1", "Notes.md", 128, FIXED_NOW)),
-            event,
-        )
-        assertEquals(listOf("content://doc/1"), recents.documents.value.map { it.uri })
+        val opened = viewModel.events.first() as WelcomeEvent.DocumentOpened
+        assertEquals("content://doc/1", opened.document.uri)
+        assertEquals("Notes.md", opened.document.name)
+        assertEquals(128L, opened.document.sizeBytes)
+        assertEquals(listOf(opened.document), recents.documents.value)
     }
 
     @Test
@@ -69,7 +67,7 @@ class WelcomeViewModelTest {
 
     @Test
     fun `a recent that can no longer be read is reported and forgotten`() = runTest(dispatcher) {
-        val stale = DocumentRef("content://doc/gone", "Gone.md", null, FIXED_NOW)
+        val stale = DocumentRef("content://doc/gone", "Gone.md", null, lastOpenedAt = 1L)
         recents.record(stale)
         val viewModel = viewModel()
 
@@ -100,9 +98,5 @@ class WelcomeViewModelTest {
         override suspend fun persistAccess(uri: String) = true
         override suspend fun releaseAccess(uri: String) { released += uri }
         override suspend fun readMetadata(uri: String) = metadata[uri]
-    }
-
-    private companion object {
-        const val FIXED_NOW = 1_700_000_000_000L
     }
 }

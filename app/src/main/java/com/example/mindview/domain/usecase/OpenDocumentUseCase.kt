@@ -1,6 +1,5 @@
 package com.example.mindview.domain.usecase
 
-import com.example.mindview.domain.TimeProvider
 import com.example.mindview.domain.model.DocumentRef
 import com.example.mindview.domain.repository.DocumentAccessRepository
 import com.example.mindview.domain.repository.RecentDocumentsRepository
@@ -17,7 +16,6 @@ import javax.inject.Inject
 class OpenDocumentUseCase @Inject constructor(
     private val documentAccess: DocumentAccessRepository,
     private val recentDocuments: RecentDocumentsRepository,
-    private val timeProvider: TimeProvider,
 ) {
     suspend operator fun invoke(uri: String): Result<DocumentRef> = runCatching {
         documentAccess.persistAccess(uri)
@@ -27,7 +25,7 @@ class OpenDocumentUseCase @Inject constructor(
             uri = uri,
             name = metadata.name,
             sizeBytes = metadata.sizeBytes,
-            lastOpenedAt = timeProvider.nowMillis(),
+            lastOpenedAt = System.currentTimeMillis(),
         ).also { recentDocuments.record(it) }
     }
 }

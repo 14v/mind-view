@@ -59,7 +59,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.mindview.R
 import com.example.mindview.domain.model.DocumentRef
 import com.example.mindview.ui.theme.MindViewTheme
-import kotlinx.coroutines.flow.Flow
 
 /** MIME types offered in the system picker. Widen or narrow once the document format is fixed. */
 private val OPENABLE_MIME_TYPES = arrayOf("*/*")
@@ -83,11 +82,13 @@ fun WelcomeRoute(
         viewModel.onDocumentPicked(uri?.toString())
     }
 
-    WelcomeEvents(events = viewModel.events) { event ->
-        when (event) {
-            is WelcomeEvent.DocumentOpened -> onDocumentOpened(event.document)
-            is WelcomeEvent.ShowMessage ->
-                snackbarHostState.showSnackbar(context.getString(event.messageRes))
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is WelcomeEvent.DocumentOpened -> onDocumentOpened(event.document)
+                is WelcomeEvent.ShowMessage ->
+                    snackbarHostState.showSnackbar(context.getString(event.messageRes))
+            }
         }
     }
 
@@ -100,14 +101,6 @@ fun WelcomeRoute(
         onClearRecents = viewModel::onClearRecentDocuments,
         modifier = modifier,
     )
-}
-
-@Composable
-private fun WelcomeEvents(
-    events: Flow<WelcomeEvent>,
-    onEvent: suspend (WelcomeEvent) -> Unit,
-) {
-    LaunchedEffect(events) { events.collect { event -> onEvent(event) } }
 }
 
 /** Stateless welcome screen: renders [uiState] and reports intents upwards. */
