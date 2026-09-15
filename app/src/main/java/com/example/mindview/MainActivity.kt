@@ -11,7 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.mindview.domain.model.DocumentRef
-import com.example.mindview.ui.document.DocumentScreen
+import com.example.mindview.ui.mindmap.MindMapRoute
 import com.example.mindview.ui.theme.MindViewTheme
 import com.example.mindview.ui.welcome.WelcomeRoute
 import dagger.hilt.android.AndroidEntryPoint
@@ -43,7 +43,7 @@ private fun MindViewApp() {
         null -> WelcomeRoute(onDocumentOpened = { openDocument = it })
         else -> {
             BackHandler { openDocument = null }
-            DocumentScreen(document = document, onBack = { openDocument = null })
+            MindMapRoute(document = document, onBack = { openDocument = null })
         }
     }
 }

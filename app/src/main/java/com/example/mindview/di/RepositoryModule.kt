@@ -1,8 +1,10 @@
 package com.example.mindview.di
 
 import com.example.mindview.data.document.SafDocumentAccessRepository
+import com.example.mindview.data.mindmap.MmMindMapRepository
 import com.example.mindview.data.recent.DataStoreRecentDocumentsRepository
 import com.example.mindview.domain.repository.DocumentAccessRepository
+import com.example.mindview.domain.repository.MindMapRepository
 import com.example.mindview.domain.repository.RecentDocumentsRepository
 import dagger.Binds
 import dagger.Module
@@ -25,4 +27,10 @@ interface RepositoryModule {
     fun bindDocumentAccessRepository(
         impl: SafDocumentAccessRepository,
     ): DocumentAccessRepository
+
+    @Binds
+    @Singleton
+    fun bindMindMapRepository(
+        impl: MmMindMapRepository,
+    ): MindMapRepository
 }

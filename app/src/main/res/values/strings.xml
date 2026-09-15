@@ -13,7 +13,11 @@
     <string name="welcome_recent_remove">Remove %1$s from recent files</string>
     <string name="welcome_recent_subtitle_separator">·</string>
 
-    <!-- Document screen -->
+    <!-- Mind map screen -->
     <string name="document_back">Back to welcome screen</string>
-    <string name="document_placeholder">The viewer for this document is not built yet.</string>
+    <string name="mindmap_expand">Expand node</string>
+    <string name="mindmap_collapse">Collapse node</string>
+    <string name="mindmap_untitled_node">(no text)</string>
+    <string name="mindmap_read_failed">Could not read that part of the mind map.</string>
+    <string name="mindmap_unreadable">This file does not look like a FreeMind mind map.</string>
 </resources>
