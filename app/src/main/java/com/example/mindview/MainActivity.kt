@@ -2,16 +2,18 @@ package com.example.mindview
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.mindview.domain.model.DocumentRef
+import com.example.mindview.ui.document.DocumentScreen
 import com.example.mindview.ui.theme.MindViewTheme
+import com.example.mindview.ui.welcome.WelcomeRoute
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,29 +21,27 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MindViewTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                MindViewApp()
             }
         }
     }
 }
 
+/**
+ * Top-level destination switch.
+ *
+ * Hand-rolled on purpose while there are only two screens; swap for Navigation Compose once a
+ * third destination or deep links arrive.
+ */
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+private fun MindViewApp() {
+    var openDocument by remember { mutableStateOf<DocumentRef?>(null) }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MindViewTheme {
-        Greeting("Android")
+    when (val document = openDocument) {
+        null -> WelcomeRoute(onDocumentOpened = { openDocument = it })
+        else -> {
+            BackHandler { openDocument = null }
+            DocumentScreen(document = document, onBack = { openDocument = null })
+        }
     }
 }

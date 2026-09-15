@@ -1,3 +1,19 @@
 <resources>
     <string name="app_name">Mind View</string>
+
+    <!-- Welcome screen -->
+    <string name="welcome_title">Mind View</string>
+    <string name="welcome_subtitle">Open a document to start mapping your thoughts.</string>
+    <string name="welcome_open_file">Open file</string>
+    <string name="welcome_opening">Opening…</string>
+    <string name="welcome_open_failed">That file could not be opened. It may have been moved or deleted.</string>
+    <string name="welcome_recent_title">Recent</string>
+    <string name="welcome_recent_clear">Clear</string>
+    <string name="welcome_recent_empty">Files you open will show up here.</string>
+    <string name="welcome_recent_remove">Remove %1$s from recent files</string>
+    <string name="welcome_recent_subtitle_separator">·</string>
+
+    <!-- Document screen -->
+    <string name="document_back">Back to welcome screen</string>
+    <string name="document_placeholder">The viewer for this document is not built yet.</string>
 </resources>
