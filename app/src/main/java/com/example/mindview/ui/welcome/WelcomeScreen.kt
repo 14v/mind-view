@@ -55,7 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.mindview.R
 import com.example.mindview.domain.model.DocumentRef
 import com.example.mindview.ui.theme.MindViewTheme
@@ -73,7 +73,7 @@ private val OPENABLE_MIME_TYPES = arrayOf("*/*")
 fun WelcomeRoute(
     onDocumentOpened: (DocumentRef) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: WelcomeViewModel = viewModel(factory = WelcomeViewModel.Factory),
+    viewModel: WelcomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }

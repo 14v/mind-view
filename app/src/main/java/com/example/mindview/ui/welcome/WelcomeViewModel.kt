@@ -1,17 +1,14 @@
 package com.example.mindview.ui.welcome
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.CreationExtras
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.mindview.MindViewApplication
 import com.example.mindview.R
 import com.example.mindview.domain.model.DocumentRef
 import com.example.mindview.domain.repository.RecentDocumentsRepository
 import com.example.mindview.domain.usecase.ForgetDocumentUseCase
 import com.example.mindview.domain.usecase.OpenDocumentUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +20,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class WelcomeViewModel(
+@HiltViewModel
+class WelcomeViewModel @Inject constructor(
     private val recentDocumentsRepository: RecentDocumentsRepository,
     private val openDocument: OpenDocumentUseCase,
     private val forgetDocument: ForgetDocumentUseCase,
@@ -80,21 +78,7 @@ class WelcomeViewModel(
         }
     }
 
-    companion object {
-        private const val STOP_TIMEOUT_MILLIS = 5_000L
-
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val container = mindViewApplication().container
-                WelcomeViewModel(
-                    recentDocumentsRepository = container.recentDocumentsRepository,
-                    openDocument = container.openDocument,
-                    forgetDocument = container.forgetDocument,
-                )
-            }
-        }
-
-        private fun CreationExtras.mindViewApplication(): MindViewApplication =
-            this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as MindViewApplication
+    private companion object {
+        const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

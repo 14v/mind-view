@@ -1,5 +1,6 @@
 package com.example.mindview.ui.welcome
 
+import com.example.mindview.domain.TimeProvider
 import com.example.mindview.domain.model.DocumentMetadata
 import com.example.mindview.domain.model.DocumentRef
 import com.example.mindview.domain.repository.DocumentAccessRepository
@@ -31,7 +32,7 @@ class WelcomeViewModelTest {
 
     private fun viewModel() = WelcomeViewModel(
         recentDocumentsRepository = recents,
-        openDocument = OpenDocumentUseCase(access, recents) { FIXED_NOW },
+        openDocument = OpenDocumentUseCase(access, recents, TimeProvider { FIXED_NOW }),
         forgetDocument = ForgetDocumentUseCase(access, recents),
     )
 

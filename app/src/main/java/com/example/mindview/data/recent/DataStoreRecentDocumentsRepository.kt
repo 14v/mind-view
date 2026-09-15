@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.mindview.domain.model.DocumentRef
 import com.example.mindview.domain.repository.RecentDocumentsRepository
 import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -19,11 +20,11 @@ import kotlinx.serialization.json.Json
  * The list is small and always read as a whole, so a single serialized value is cheaper than a
  * database and keeps the repository a pure Flow source.
  */
-class DataStoreRecentDocumentsRepository(
+class DataStoreRecentDocumentsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
-    private val json: Json = Json { ignoreUnknownKeys = true },
-    private val maxEntries: Int = DEFAULT_MAX_ENTRIES,
 ) : RecentDocumentsRepository {
+
+    private val json = Json { ignoreUnknownKeys = true }
 
     override val recentDocuments: Flow<List<DocumentRef>> = dataStore.data
         .catch { cause ->
@@ -37,7 +38,7 @@ class DataStoreRecentDocumentsRepository(
         dataStore.edit { preferences ->
             val updated = (listOf(document) + preferences.decodeDocuments())
                 .distinctBy { it.uri }
-                .take(maxEntries)
+                .take(MAX_ENTRIES)
             preferences[KEY_DOCUMENTS] = json.encodeToString(updated)
         }
     }
@@ -61,7 +62,7 @@ class DataStoreRecentDocumentsRepository(
     }
 
     private companion object {
-        const val DEFAULT_MAX_ENTRIES = 10
+        const val MAX_ENTRIES = 10
         val KEY_DOCUMENTS = stringPreferencesKey("documents")
     }
 }

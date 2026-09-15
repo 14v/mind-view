@@ -14,7 +14,9 @@ import com.example.mindview.domain.model.DocumentRef
 import com.example.mindview.ui.document.DocumentScreen
 import com.example.mindview.ui.theme.MindViewTheme
 import com.example.mindview.ui.welcome.WelcomeRoute
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

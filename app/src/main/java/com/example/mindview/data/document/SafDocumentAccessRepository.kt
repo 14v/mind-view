@@ -6,15 +6,18 @@ import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.example.mindview.di.IoDispatcher
 import com.example.mindview.domain.model.DocumentMetadata
 import com.example.mindview.domain.repository.DocumentAccessRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
 /** [DocumentAccessRepository] backed by the Storage Access Framework. */
-class SafDocumentAccessRepository(
-    context: Context,
-    private val ioDispatcher: CoroutineDispatcher,
+class SafDocumentAccessRepository @Inject constructor(
+    @ApplicationContext context: Context,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : DocumentAccessRepository {
 
     private val contentResolver: ContentResolver = context.applicationContext.contentResolver
