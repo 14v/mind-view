@@ -19,5 +19,7 @@
     <string name="mindmap_collapse">Collapse node</string>
     <string name="mindmap_untitled_node">(no text)</string>
     <string name="mindmap_read_failed">Could not read that part of the mind map.</string>
+    <string name="mindmap_view_tree">Tree view</string>
+    <string name="mindmap_view_text">Text view</string>
     <string name="mindmap_unreadable">This file does not look like a FreeMind mind map.</string>
 </resources>

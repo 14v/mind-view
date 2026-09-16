@@ -39,6 +39,9 @@ class MindMapViewModel @AssistedInject constructor(
     }
 
     private val root = MutableStateFlow<MindMapNode?>(null)
+    private val isLoadingRoot = MutableStateFlow(true)
+    private val selectedKey = MutableStateFlow<Long?>(null)
+    private val viewMode = MutableStateFlow(MindMapViewMode.TREE)
     private val childrenByNode = MutableStateFlow<Map<Long, List<MindMapNode>>>(emptyMap())
     private val expandedNodes = MutableStateFlow<Set<Long>>(emptySet())
     private val loadingNodes = MutableStateFlow<Set<Long>>(emptySet())
@@ -46,12 +49,19 @@ class MindMapViewModel @AssistedInject constructor(
     private val _events = Channel<MindMapEvent>(Channel.BUFFERED)
     val events: Flow<MindMapEvent> = _events.receiveAsFlow()
 
-    val uiState: StateFlow<MindMapUiState> =
+    private val rows: Flow<List<MindMapRow>> =
         combine(root, childrenByNode, expandedNodes, loadingNodes) { root, children, expanded, loading ->
+            buildList { root?.let { appendRows(it, 0, children, expanded, loading) } }
+        }
+
+    val uiState: StateFlow<MindMapUiState> =
+        combine(rows, isLoadingRoot, selectedKey, viewMode) { rows, isLoading, selected, mode ->
             MindMapUiState(
                 title = document.name,
-                isLoading = false,
-                rows = buildList { root?.let { appendRows(it, 0, children, expanded, loading) } },
+                isLoading = isLoading,
+                rows = rows,
+                selectedKey = selected,
+                viewMode = mode,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -64,6 +74,7 @@ class MindMapViewModel @AssistedInject constructor(
             mindMapRepository.runCatching { openRoot(document.uri) }
                 .onSuccess { node ->
                     root.value = node
+                    selectedKey.value = node.key
                     // The author's own fold state decides whether the map opens expanded.
                     if (!node.isFolded) expand(node)
                 }
@@ -71,7 +82,17 @@ class MindMapViewModel @AssistedInject constructor(
                     root.value = null
                     _events.send(MindMapEvent.ShowMessage(R.string.mindmap_read_failed))
                 }
+            isLoadingRoot.value = false
         }
+    }
+
+    /** Selection is shared by both view modes, so a node picked in one is current in the other. */
+    fun onNodeSelected(node: MindMapNode) {
+        selectedKey.value = node.key
+    }
+
+    fun onViewModeSelected(mode: MindMapViewMode) {
+        viewMode.value = mode
     }
 
     fun onNodeToggled(node: MindMapNode) {
